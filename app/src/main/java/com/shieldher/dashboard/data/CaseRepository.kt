@@ -11,13 +11,14 @@ import kotlinx.coroutines.flow.Flow
 interface CaseRepository {
     fun observeCases(): Flow<List<Case>>
     fun observeItems(caseId: String): Flow<List<CaseItem>>
-    suspend fun createCase(title: String, description: String): Case
+    suspend fun createCase(title: String, description: String, isDemo: Boolean = false): Case
     suspend fun renameCase(caseId: String, title: String)
     suspend fun deleteCase(caseId: String)
-    suspend fun addEvidenceItem(caseId: String, evidenceId: String, note: String, incidentDateMillis: Long?): CaseItem
-    suspend fun addNoteItem(caseId: String, note: String, incidentDateMillis: Long?): CaseItem
+    suspend fun addEvidenceItem(caseId: String, evidenceId: String, note: String, incidentDateMillis: Long?, isDemo: Boolean = false): CaseItem
+    suspend fun addNoteItem(caseId: String, note: String, incidentDateMillis: Long?, isDemo: Boolean = false): CaseItem
     suspend fun updateItem(itemId: String, note: String, incidentDateMillis: Long?)
     suspend fun removeItem(itemId: String)
     suspend fun casesForEvidence(evidenceId: String): List<Case>
     suspend fun deleteEverything()
+    suspend fun deleteDemoData(): Int
 }

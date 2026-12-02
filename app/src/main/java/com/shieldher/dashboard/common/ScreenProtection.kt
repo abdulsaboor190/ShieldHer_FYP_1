@@ -3,6 +3,9 @@ package com.shieldher.dashboard.common
 import android.content.Context
 import android.view.Window
 import android.view.WindowManager
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Pure function determining whether FLAG_SECURE should be active.
@@ -17,8 +20,14 @@ fun shouldSecure(settingEnabled: Boolean, demoModeActive: Boolean): Boolean =
  * Global demo state flag (set by demo mode in FE-5.1, debug builds only).
  */
 object DemoState {
-    @Volatile
-    var active: Boolean = false
+    private val _flow = MutableStateFlow(false)
+    val flow: StateFlow<Boolean> = _flow.asStateFlow()
+
+    var active: Boolean
+        get() = _flow.value
+        set(value) {
+            _flow.value = value
+        }
 }
 
 /**

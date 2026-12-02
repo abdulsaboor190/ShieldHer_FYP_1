@@ -51,31 +51,33 @@ class CaseTimelineViewModelTest {
             itemsFlow.asStateFlow()
         }
 
-        override suspend fun createCase(title: String, description: String): Case = throw UnsupportedOperationException()
+        override suspend fun createCase(title: String, description: String, isDemo: Boolean): Case = throw UnsupportedOperationException()
         override suspend fun renameCase(caseId: String, title: String) {}
         override suspend fun deleteCase(caseId: String) {}
 
-        override suspend fun addEvidenceItem(caseId: String, evidenceId: String, note: String, incidentDateMillis: Long?): CaseItem {
+        override suspend fun addEvidenceItem(caseId: String, evidenceId: String, note: String, incidentDateMillis: Long?, isDemo: Boolean): CaseItem {
             val item = CaseItem(
                 id = "item-" + UUID.randomUUID().toString(),
                 caseId = caseId,
                 evidenceId = evidenceId,
                 note = note,
                 incidentDateMillis = incidentDateMillis,
-                addedAtMillis = System.currentTimeMillis()
+                addedAtMillis = System.currentTimeMillis(),
+                isDemo = isDemo
             )
             itemsFlow.value = itemsFlow.value + item
             return item
         }
 
-        override suspend fun addNoteItem(caseId: String, note: String, incidentDateMillis: Long?): CaseItem {
+        override suspend fun addNoteItem(caseId: String, note: String, incidentDateMillis: Long?, isDemo: Boolean): CaseItem {
             val item = CaseItem(
                 id = "note-" + UUID.randomUUID().toString(),
                 caseId = caseId,
                 evidenceId = null,
                 note = note,
                 incidentDateMillis = incidentDateMillis,
-                addedAtMillis = System.currentTimeMillis()
+                addedAtMillis = System.currentTimeMillis(),
+                isDemo = isDemo
             )
             itemsFlow.value = itemsFlow.value + item
             return item
@@ -93,6 +95,7 @@ class CaseTimelineViewModelTest {
 
         override suspend fun casesForEvidence(evidenceId: String): List<Case> = emptyList()
         override suspend fun deleteEverything() {}
+        override suspend fun deleteDemoData(): Int = 0
     }
 
     // ---------------------------------------------------------------------------

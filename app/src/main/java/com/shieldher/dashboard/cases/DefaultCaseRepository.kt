@@ -40,13 +40,14 @@ class DefaultCaseRepository(private val store: CaseStore) : CaseRepository {
         emitAll(store.items.map { all -> all.filter { it.caseId == caseId } })
     }
 
-    override suspend fun createCase(title: String, description: String): Case {
+    override suspend fun createCase(title: String, description: String, isDemo: Boolean): Case {
         store.ensureLoaded()
         val case = Case(
             id = UUID.randomUUID().toString(),
             title = title,
             description = description,
-            createdAtMillis = System.currentTimeMillis()
+            createdAtMillis = System.currentTimeMillis(),
+            isDemo = isDemo
         )
         val newCases = store.cases.value + case
         store.saveCases(newCases, store.items.value)
@@ -70,7 +71,8 @@ class DefaultCaseRepository(private val store: CaseStore) : CaseRepository {
         caseId: String,
         evidenceId: String,
         note: String,
-        incidentDateMillis: Long?
+        incidentDateMillis: Long?,
+        isDemo: Boolean
     ): CaseItem {
         store.ensureLoaded()
         val item = CaseItem(
@@ -79,7 +81,8 @@ class DefaultCaseRepository(private val store: CaseStore) : CaseRepository {
             evidenceId = evidenceId,
             note = note,
             incidentDateMillis = incidentDateMillis,
-            addedAtMillis = System.currentTimeMillis()
+            addedAtMillis = System.currentTimeMillis(),
+            isDemo = isDemo
         )
         store.saveCases(store.cases.value, store.items.value + item)
         return item
@@ -88,7 +91,8 @@ class DefaultCaseRepository(private val store: CaseStore) : CaseRepository {
     override suspend fun addNoteItem(
         caseId: String,
         note: String,
-        incidentDateMillis: Long?
+        incidentDateMillis: Long?,
+        isDemo: Boolean
     ): CaseItem {
         store.ensureLoaded()
         val item = CaseItem(
@@ -97,7 +101,8 @@ class DefaultCaseRepository(private val store: CaseStore) : CaseRepository {
             evidenceId = null,
             note = note,
             incidentDateMillis = incidentDateMillis,
-            addedAtMillis = System.currentTimeMillis()
+            addedAtMillis = System.currentTimeMillis(),
+            isDemo = isDemo
         )
         store.saveCases(store.cases.value, store.items.value + item)
         return item
@@ -128,5 +133,15 @@ class DefaultCaseRepository(private val store: CaseStore) : CaseRepository {
 
     override suspend fun deleteEverything() {
         store.deleteEverything()
+    }
+
+    override suspend fun deleteDemoData(): Int {
+        store.ensureLoaded()
+        val demoCases = store.cases.value.filter { it.isDemo }
+        val count = demoCases.size
+        val newCases = store.cases.value.filterNot { it.isDemo }
+        val newItems = store.items.value.filterNot { it.isDemo }
+        store.saveCases(newCases, newItems)
+        return count
     }
 }

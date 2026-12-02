@@ -155,6 +155,27 @@
 
         </LinearLayout>
 
+        <!-- 7. Hidden developer tools container (debug builds only via DebugRegistry) -->
+        <LinearLayout
+            android:id="@+id/layout_debug_tools"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <com.shieldher.dashboard.common.SectionHeader
+                android:id="@+id/header_debug_tools"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <LinearLayout
+                android:id="@+id/container_debug_entries"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+
     </LinearLayout>
 
 </ScrollView>

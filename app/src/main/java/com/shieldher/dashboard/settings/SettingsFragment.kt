@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
@@ -17,6 +18,8 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.shieldher.R
 import com.shieldher.dashboard.common.AppSettings
 import com.shieldher.dashboard.common.ConfirmDialog
+import com.shieldher.dashboard.common.DebugRegistry
+import com.shieldher.dashboard.common.SectionHeader
 import com.shieldher.dashboard.common.applyTo
 import com.shieldher.dashboard.common.viewModelFactory
 import kotlinx.coroutines.launch
@@ -106,6 +109,35 @@ class SettingsFragment : Fragment() {
                     }
                 }
             }
+        }
+
+        // Hidden developer tools section (shown only when DebugRegistry has entries)
+        val layoutDebugTools = view.findViewById<View>(R.id.layout_debug_tools)
+        val headerDebugTools = view.findViewById<SectionHeader>(R.id.header_debug_tools)
+        val containerDebugEntries = view.findViewById<LinearLayout>(R.id.container_debug_entries)
+        val debugEntries = synchronized(DebugRegistry.settingsEntries) {
+            DebugRegistry.settingsEntries.toList()
+        }
+        if (debugEntries.isNotEmpty()) {
+            layoutDebugTools.visibility = View.VISIBLE
+            headerDebugTools.text = DebugRegistry.sectionTitle.orEmpty()
+            containerDebugEntries.removeAllViews()
+            val inflater = LayoutInflater.from(requireContext())
+            for (entry in debugEntries) {
+                val row = inflater.inflate(R.layout.item_debug_row, containerDebugEntries, false)
+                row.findViewById<TextView>(R.id.text_debug_title).text = entry.title
+                val subtitleView = row.findViewById<TextView>(R.id.text_debug_subtitle)
+                if (!entry.subtitle.isNullOrBlank()) {
+                    subtitleView.text = entry.subtitle
+                    subtitleView.visibility = View.VISIBLE
+                } else {
+                    subtitleView.visibility = View.GONE
+                }
+                row.setOnClickListener { entry.onClick(requireContext()) }
+                containerDebugEntries.addView(row)
+            }
+        } else {
+            layoutDebugTools.visibility = View.GONE
         }
     }
 }
