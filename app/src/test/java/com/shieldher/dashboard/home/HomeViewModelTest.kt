@@ -133,15 +133,16 @@ class HomeViewModelTest {
                 throw RuntimeException("Store unreadable")
             }
             override fun observeItems(caseId: String): Flow<List<CaseItem>> = MutableStateFlow(emptyList())
-            override suspend fun createCase(title: String, description: String): Case = throw UnsupportedOperationException()
+            override suspend fun createCase(title: String, description: String, isDemo: Boolean): Case = throw UnsupportedOperationException()
             override suspend fun renameCase(caseId: String, title: String) {}
             override suspend fun deleteCase(caseId: String) {}
-            override suspend fun addEvidenceItem(caseId: String, evidenceId: String, note: String, incidentDateMillis: Long?): CaseItem = throw UnsupportedOperationException()
-            override suspend fun addNoteItem(caseId: String, note: String, incidentDateMillis: Long?): CaseItem = throw UnsupportedOperationException()
+            override suspend fun addEvidenceItem(caseId: String, evidenceId: String, note: String, incidentDateMillis: Long?, isDemo: Boolean): CaseItem = throw UnsupportedOperationException()
+            override suspend fun addNoteItem(caseId: String, note: String, incidentDateMillis: Long?, isDemo: Boolean): CaseItem = throw UnsupportedOperationException()
             override suspend fun updateItem(itemId: String, note: String, incidentDateMillis: Long?) {}
             override suspend fun removeItem(itemId: String) {}
             override suspend fun casesForEvidence(evidenceId: String): List<Case> = emptyList()
             override suspend fun deleteEverything() {}
+            override suspend fun deleteDemoData(): Int = 0
         }
 
         val viewModel = HomeViewModel(gateway, failingCases, session)

@@ -44,13 +44,14 @@ class CasesListViewModelTest {
 
         override fun observeItems(caseId: String): Flow<List<CaseItem>> = MutableStateFlow(emptyList())
 
-        override suspend fun createCase(title: String, description: String): Case {
+        override suspend fun createCase(title: String, description: String, isDemo: Boolean): Case {
             if (throwCaseStoreException) throw CaseStoreException(CaseStoreException.Reason.UNREADABLE)
             val newCase = Case(
                 id = "case-" + UUID.randomUUID().toString(),
                 title = title,
                 description = description,
-                createdAtMillis = System.currentTimeMillis()
+                createdAtMillis = System.currentTimeMillis(),
+                isDemo = isDemo
             )
             cases.value = cases.value + newCase
             return newCase
@@ -68,12 +69,13 @@ class CasesListViewModelTest {
             cases.value = cases.value.filterNot { it.id == caseId }
         }
 
-        override suspend fun addEvidenceItem(caseId: String, evidenceId: String, note: String, incidentDateMillis: Long?): CaseItem = throw UnsupportedOperationException()
-        override suspend fun addNoteItem(caseId: String, note: String, incidentDateMillis: Long?): CaseItem = throw UnsupportedOperationException()
+        override suspend fun addEvidenceItem(caseId: String, evidenceId: String, note: String, incidentDateMillis: Long?, isDemo: Boolean): CaseItem = throw UnsupportedOperationException()
+        override suspend fun addNoteItem(caseId: String, note: String, incidentDateMillis: Long?, isDemo: Boolean): CaseItem = throw UnsupportedOperationException()
         override suspend fun updateItem(itemId: String, note: String, incidentDateMillis: Long?) {}
         override suspend fun removeItem(itemId: String) {}
         override suspend fun casesForEvidence(evidenceId: String): List<Case> = emptyList()
         override suspend fun deleteEverything() {}
+        override suspend fun deleteDemoData(): Int = 0
     }
 
     private fun createCase(id: String, title: String, time: Long) = Case(

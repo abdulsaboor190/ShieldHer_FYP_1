@@ -299,15 +299,16 @@ class EvidenceDetailViewModelTest {
         val brokenRepo = object : CaseRepository {
             override fun observeCases(): Flow<List<Case>> = MutableStateFlow(emptyList())
             override fun observeItems(caseId: String): Flow<List<CaseItem>> = MutableStateFlow(emptyList())
-            override suspend fun createCase(title: String, description: String): Case = throw CaseStoreException(CaseStoreException.Reason.UNREADABLE)
+            override suspend fun createCase(title: String, description: String, isDemo: Boolean): Case = throw CaseStoreException(CaseStoreException.Reason.UNREADABLE)
             override suspend fun renameCase(caseId: String, title: String) = throw CaseStoreException(CaseStoreException.Reason.UNREADABLE)
             override suspend fun deleteCase(caseId: String) = throw CaseStoreException(CaseStoreException.Reason.UNREADABLE)
-            override suspend fun addEvidenceItem(caseId: String, evidenceId: String, note: String, incidentDateMillis: Long?): CaseItem = throw CaseStoreException(CaseStoreException.Reason.UNREADABLE)
-            override suspend fun addNoteItem(caseId: String, note: String, incidentDateMillis: Long?): CaseItem = throw CaseStoreException(CaseStoreException.Reason.UNREADABLE)
+            override suspend fun addEvidenceItem(caseId: String, evidenceId: String, note: String, incidentDateMillis: Long?, isDemo: Boolean): CaseItem = throw CaseStoreException(CaseStoreException.Reason.UNREADABLE)
+            override suspend fun addNoteItem(caseId: String, note: String, incidentDateMillis: Long?, isDemo: Boolean): CaseItem = throw CaseStoreException(CaseStoreException.Reason.UNREADABLE)
             override suspend fun updateItem(itemId: String, note: String, incidentDateMillis: Long?) = throw CaseStoreException(CaseStoreException.Reason.UNREADABLE)
             override suspend fun removeItem(itemId: String) = throw CaseStoreException(CaseStoreException.Reason.UNREADABLE)
             override suspend fun casesForEvidence(evidenceId: String): List<Case> = throw CaseStoreException(CaseStoreException.Reason.UNREADABLE)
             override suspend fun deleteEverything() = throw CaseStoreException(CaseStoreException.Reason.UNREADABLE)
+            override suspend fun deleteDemoData(): Int = throw CaseStoreException(CaseStoreException.Reason.UNREADABLE)
         }
         val session = VerificationSession()
 

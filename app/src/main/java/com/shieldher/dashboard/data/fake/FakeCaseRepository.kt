@@ -67,12 +67,13 @@ internal class FakeCaseRepository : CaseRepository {
     override fun observeItems(caseId: String): Flow<List<CaseItem>> =
         items.map { list -> list.filter { it.caseId == caseId } }
 
-    override suspend fun createCase(title: String, description: String): Case {
+    override suspend fun createCase(title: String, description: String, isDemo: Boolean): Case {
         val newCase = Case(
             id = "synth-case-" + UUID.randomUUID().toString(),
             title = title,
             description = description,
-            createdAtMillis = System.currentTimeMillis()
+            createdAtMillis = System.currentTimeMillis(),
+            isDemo = isDemo
         )
         cases.value = cases.value + newCase
         return newCase
@@ -94,7 +95,8 @@ internal class FakeCaseRepository : CaseRepository {
         caseId: String,
         evidenceId: String,
         note: String,
-        incidentDateMillis: Long?
+        incidentDateMillis: Long?,
+        isDemo: Boolean
     ): CaseItem {
         val newItem = CaseItem(
             id = "synth-item-" + UUID.randomUUID().toString(),
@@ -102,7 +104,8 @@ internal class FakeCaseRepository : CaseRepository {
             evidenceId = evidenceId,
             note = note,
             incidentDateMillis = incidentDateMillis,
-            addedAtMillis = System.currentTimeMillis()
+            addedAtMillis = System.currentTimeMillis(),
+            isDemo = isDemo
         )
         items.value = items.value + newItem
         return newItem
@@ -111,7 +114,8 @@ internal class FakeCaseRepository : CaseRepository {
     override suspend fun addNoteItem(
         caseId: String,
         note: String,
-        incidentDateMillis: Long?
+        incidentDateMillis: Long?,
+        isDemo: Boolean
     ): CaseItem {
         val newItem = CaseItem(
             id = "synth-item-" + UUID.randomUUID().toString(),
@@ -119,7 +123,8 @@ internal class FakeCaseRepository : CaseRepository {
             evidenceId = null,
             note = note,
             incidentDateMillis = incidentDateMillis,
-            addedAtMillis = System.currentTimeMillis()
+            addedAtMillis = System.currentTimeMillis(),
+            isDemo = isDemo
         )
         items.value = items.value + newItem
         return newItem
@@ -150,5 +155,12 @@ internal class FakeCaseRepository : CaseRepository {
     override suspend fun deleteEverything() {
         cases.value = emptyList()
         items.value = emptyList()
+    }
+
+    override suspend fun deleteDemoData(): Int {
+        val count = cases.value.count { it.isDemo }
+        cases.value = cases.value.filterNot { it.isDemo }
+        items.value = items.value.filterNot { it.isDemo }
+        return count
     }
 }

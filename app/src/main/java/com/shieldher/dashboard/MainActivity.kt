@@ -1,18 +1,25 @@
 package com.shieldher.dashboard
 
 import android.os.Bundle
+import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.shieldher.R
 import com.shieldher.dashboard.common.AppSettings
+import com.shieldher.dashboard.common.DebugRegistry
+import com.shieldher.dashboard.common.DemoState
 import com.shieldher.dashboard.common.applyTo
 import com.shieldher.dashboard.data.ServiceLocator
 import com.shieldher.databinding.ActivityMainBinding
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -56,6 +63,22 @@ class MainActivity : AppCompatActivity() {
         // First run navigation to onboarding
         if (savedInstanceState == null && !appSettings.onboardingSeen) {
             navController.navigate(R.id.onboardingFragment)
+        }
+
+        // Observe demo mode state to update banner and FLAG_SECURE immediately
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                DemoState.flow.collect { active ->
+                    val bannerText = DebugRegistry.demoBannerText
+                    if (active && !bannerText.isNullOrBlank()) {
+                        binding.demoBanner.text = bannerText
+                        binding.demoBanner.visibility = View.VISIBLE
+                    } else {
+                        binding.demoBanner.visibility = View.GONE
+                    }
+                    applyTo(window, appSettings)
+                }
+            }
         }
     }
 
